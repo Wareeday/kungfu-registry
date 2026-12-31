@@ -134,6 +134,30 @@ class CheckSkillTest(unittest.TestCase):
         errors = check_skills.check_skill("example-skill")
         self.assert_only_error(errors, "description is missing")
 
+    def test_description_at_limit(self):
+        self.make_skill(fields={"description": "x" * 1024})
+        self.assertEqual(check_skills.check_skill("example-skill"), [])
+
+    def test_description_over_limit(self):
+        self.make_skill(fields={"description": "x" * 1025})
+        errors = check_skills.check_skill("example-skill")
+        self.assert_only_error(errors, "description is 1025 characters")
+
+    def test_description_with_xml_tags(self):
+        self.make_skill(fields={"description": "Does <b>things</b>."})
+        errors = check_skills.check_skill("example-skill")
+        self.assert_only_error(errors, "must not contain XML tags")
+
+    def test_description_block_scalar_over_limit(self):
+        raw = (
+            "---\nname: example-skill\ndescription: >\n  "
+            + "x" * 1025
+            + "\nlicense: Apache-2.0\n---\n\n# Example\n"
+        )
+        self.make_skill(raw=raw)
+        errors = check_skills.check_skill("example-skill")
+        self.assert_only_error(errors, "description is 1025 characters")
+
     def test_missing_license(self):
         self.make_skill(fields={"license": None})
         errors = check_skills.check_skill("example-skill")
