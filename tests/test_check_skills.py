@@ -160,9 +160,10 @@ class CheckSkillTest(unittest.TestCase):
 
     def test_description_literal_blank_line_counts_towards_limit(self):
         raw = (
-            "---\nname: example-skill\ndescription: |\n  "
-            + "x" * 1022
-            + "\n\n  y\nlicense: Apache-2.0\n---\n\n# Example\n"
+            "---\nname: example-skill\ndescription: |-\n  "
+            + "x" * 512
+            + "\n\n  " + "y" * 511
+            + "\nlicense: Apache-2.0\n---\n\n# Example\n"
         )
         self.make_skill(raw=raw)
         errors = check_skills.check_skill("example-skill")
