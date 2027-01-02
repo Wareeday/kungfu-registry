@@ -57,7 +57,7 @@ capabilities:
 - must not contain `anthropic` or `claude`, and must not start with `openai-` or `test-`;
 - must equal the folder name.
 
-`description` is required, at most 1,024 characters (blank lines in a block scalar count too), with no XML tags. Say what the skill does **and when to use it**: agents decide whether to load a skill from its description.
+`description` is required, at most 1,024 characters (blank lines in a block scalar count too), with no XML tags. A literal block (`description: |`) keeps its line breaks, blank lines included; a folded block (`description: >`) joins lines with spaces but keeps a blank line as a line break. Say what the skill does **and when to use it**: agents decide whether to load a skill from its description.
 
 `license` is required: an [SPDX identifier](https://spdx.org/licenses/) for an open source licence, such as `Apache-2.0` or `MIT`. See [Licence](#licence).
 
