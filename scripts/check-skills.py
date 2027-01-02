@@ -97,8 +97,21 @@ def frontmatter(text: str) -> dict[str, str] | None:
             ):
                 parts.append(lines[index].strip())
                 index += 1
-            joiner = " " if value.startswith(">") else "\n"
-            value = joiner.join(part for part in parts if part).strip()
+            if value.startswith(">"):
+                # Folded: single line breaks become spaces, but a blank line
+                # stays a line break, so it still counts towards the limit.
+                folded = ""
+                for part in parts:
+                    if not part:
+                        folded += "\n"
+                    elif folded and not folded.endswith("\n"):
+                        folded += " " + part
+                    else:
+                        folded += part
+                value = folded.strip()
+            else:
+                # Literal: keep every line, blank ones included.
+                value = "\n".join(parts).strip()
         elif len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
             value = value[1:-1]
         fields[m.group(1)] = value
